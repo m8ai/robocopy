@@ -72,9 +72,11 @@ Fenster lesbar bleibt). Der fertige Befehl wird live angezeigt und kann kopiert 
 
 ## Speicherorte
 
-Profile aus der Vorgängerversion (`%APPDATA%\UsbBackup`) werden beim ersten Start übernommen.
+Ältere Speicherorte werden beim ersten Start automatisch übernommen:
+`%APPDATA%\UsbBackup` (Version 1.0) und `%APPDATA%\backupz\profiles.json` (Version 1.1,
+bleibt als `profiles.json.bak` erhalten).
 
-- Profile: `%APPDATA%\backupz\profiles.json`
+- Profile: `%APPDATA%\backupz\profiles\` – eine Datei pro Profil, z.B. `Fotos.json`
 - Logs (Standard): `%APPDATA%\backupz\Logs`
 
 ## Projektaufbau

@@ -34,12 +34,17 @@ public sealed class MainViewModel : ObservableObject
     {
         try
         {
-            foreach (var profile in ProfileStore.Load())
+            var loaded = ProfileStore.Load(out var errors);
+            foreach (var profile in loaded)
                 Profiles.Add(profile);
+            if (errors.Count > 0)
+                MessageBox.Show("Einige Profile konnten nicht geladen werden:\n\n" + string.Join("\n", errors) +
+                                $"\n\nOrdner: {AppPaths.ProfilesFolder}",
+                                AppInfo.ShortName, MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Die Profile konnten nicht geladen werden:\n{ex.Message}\n\nDatei: {AppPaths.ProfilesFile}",
+            MessageBox.Show($"Die Profile konnten nicht geladen werden:\n{ex.Message}\n\nOrdner: {AppPaths.ProfilesFolder}",
                             AppInfo.ShortName, MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
@@ -67,7 +72,7 @@ public sealed class MainViewModel : ObservableObject
     // ---------------------------------------------------------------- Eigenschaften
 
     public ObservableCollection<BackupProfile> Profiles { get; } = [];
-    public ObservableCollection<string> Output { get; } = [];
+    public BulkObservableCollection<string> Output { get; } = [];
 
     public IReadOnlyList<ModeOption> ModeOptions { get; } =
     [
@@ -232,7 +237,11 @@ public sealed class MainViewModel : ObservableObject
             SetStatus("Prüfe Quelle und Ziel …", StatusKind.Running);
             Log($"Profil: {profile.Name}");
             Log("Prüfe Quelle und Ziel …");
-            var check = await SafetyCheck.RunAsync(profile, token);
+            var scanProgress = new Progress<long>(n =>
+            {
+                if (IsRunning) SetStatus($"Prüfe Quelle und Ziel … {n:N0} Dateien gelesen", StatusKind.Running);
+            });
+            var check = await SafetyCheck.RunAsync(profile, scanProgress, token);
 
             foreach (var error in check.Errors) Log("FEHLER:  " + error);
             foreach (var warning in check.Warnings) Log("WARNUNG: " + warning);
@@ -245,9 +254,11 @@ public sealed class MainViewModel : ObservableObject
                 return;
             }
 
-            Log($"Quelle: {check.SourceFiles:N0} Dateien, {SafetyCheck.FormatBytes(check.SourceBytes)}");
-            if (profile.Mode == CopyMode.Mirror)
+            if (check.IsCounted)
+            {
+                Log($"Quelle: {check.SourceFiles:N0} Dateien, {SafetyCheck.FormatBytes(check.SourceBytes)}");
                 Log($"Im Ziel zu löschen: {check.FilesToDelete:N0} Dateien");
+            }
 
             // 2. Befehl bauen
             var logFile = profile.WriteLog ? RobocopyCommand.CreateLogFileName(profile, DateTime.Now) : null;
@@ -312,10 +323,12 @@ public sealed class MainViewModel : ObservableObject
     {
         var text = new StringBuilder();
         text.AppendLine($"{profile.Source}  →  {profile.Target}");
-        text.AppendLine();
-        text.AppendLine($"Quelle: {check.SourceFiles:N0} Dateien ({SafetyCheck.FormatBytes(check.SourceBytes)})");
-        if (profile.Mode == CopyMode.Mirror)
+        if (check.IsCounted)
+        {
+            text.AppendLine();
+            text.AppendLine($"Quelle: {check.SourceFiles:N0} Dateien ({SafetyCheck.FormatBytes(check.SourceBytes)})");
             text.AppendLine($"Im Ziel zu löschen: {check.FilesToDelete:N0} Dateien");
+        }
 
         if (check.Warnings.Count > 0)
         {
@@ -341,12 +354,14 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>Thread-sicher: Zeilen werden gesammelt und per Timer ins Fenster übernommen.</summary>
     private void Log(string line) => _pendingLines.Enqueue(line);
 
+    /// <summary>Übernimmt alle gesammelten Zeilen mit einem einzigen UI-Update.</summary>
     private void FlushOutput()
     {
+        if (_pendingLines.IsEmpty) return;
+        var batch = new List<string>(_pendingLines.Count);
         while (_pendingLines.TryDequeue(out var line))
-            Output.Add(line);
-        while (Output.Count > MaxOutputLines)
-            Output.RemoveAt(0);
+            batch.Add(line);
+        Output.AddRange(batch, MaxOutputLines);
     }
 
     private void SetStatus(string text, StatusKind kind)

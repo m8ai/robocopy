@@ -9,7 +9,11 @@ public static class AppPaths
     /// <summary>Ordner der Vorgängerversion (UsbBackup) – wird beim Start übernommen.</summary>
     private static string LegacyDataFolder => Path.Combine(AppData, "UsbBackup");
 
-    public static string ProfilesFile => Path.Combine(DataFolder, "profiles.json");
+    /// <summary>Ein JSON pro Profil.</summary>
+    public static string ProfilesFolder => Path.Combine(DataFolder, "profiles");
+
+    /// <summary>Alte Einzeldatei (bis Version 1.1) – wird beim Start in den Ordner übernommen.</summary>
+    public static string LegacyProfilesFile => Path.Combine(DataFolder, "profiles.json");
 
     public static string DefaultLogFolder => Path.Combine(DataFolder, "Logs");
 

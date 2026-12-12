@@ -6,24 +6,29 @@ namespace Backupz.Services;
 
 public static class RobocopyRunner
 {
+    // robocopy schreibt in der OEM-Codepage (z.B. 850) – sonst werden Umlaute falsch angezeigt.
+    private static readonly Encoding OutputEncoding = CreateOemEncoding();
+
+    private static Encoding CreateOemEncoding()
+    {
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        return Encoding.GetEncoding(CultureInfo.CurrentCulture.TextInfo.OEMCodePage);
+    }
+
     /// <summary>
     /// Startet robocopy ohne Konsolenfenster und liefert jede Ausgabezeile an <paramref name="onLine"/>.
     /// Bei Abbruch wird robocopy beendet.
     /// </summary>
     public static async Task<int> RunAsync(IEnumerable<string> arguments, Action<string> onLine, CancellationToken cancellationToken)
     {
-        // robocopy schreibt in der OEM-Codepage (z.B. 850) – sonst werden Umlaute falsch angezeigt.
-        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        var encoding = Encoding.GetEncoding(CultureInfo.CurrentCulture.TextInfo.OEMCodePage);
-
         var psi = new ProcessStartInfo("robocopy.exe")
         {
             UseShellExecute = false,
             CreateNoWindow = true,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
-            StandardOutputEncoding = encoding,
-            StandardErrorEncoding = encoding,
+            StandardOutputEncoding = OutputEncoding,
+            StandardErrorEncoding = OutputEncoding,
         };
         foreach (var arg in arguments)
             psi.ArgumentList.Add(arg);

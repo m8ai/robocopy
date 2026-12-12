@@ -11,7 +11,7 @@
     <RootNamespace>Backupz</RootNamespace>
     <Product>backupz - the robocopy gui</Product>
     <ApplicationIcon>Assets\backupz.ico</ApplicationIcon>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
   </PropertyGroup>
 
   <ItemGroup>

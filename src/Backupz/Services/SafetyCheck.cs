@@ -1,3 +1,4 @@
+using System.IO.Enumeration;
 using Backupz.Models;
 
 namespace Backupz.Services;
@@ -6,6 +7,8 @@ public sealed class SafetyCheckResult
 {
     public List<string> Errors { get; } = [];
     public List<string> Warnings { get; } = [];
+    /// <summary>true, wenn Dateien gezählt wurden (nur beim Spiegeln).</summary>
+    public bool IsCounted { get; set; }
     public int SourceFiles { get; set; }
     public long SourceBytes { get; set; }
     /// <summary>Nur bei /MIR: Dateien, die im Ziel gelöscht werden.</summary>
@@ -18,10 +21,11 @@ public static class SafetyCheck
 {
     public const int DeleteWarningThreshold = 50;
 
-    public static Task<SafetyCheckResult> RunAsync(BackupProfile profile, CancellationToken token)
-        => Task.Run(() => Run(profile, token), token);
+    /// <param name="progress">Meldet beim Spiegeln die Anzahl bereits gelesener Dateien.</param>
+    public static Task<SafetyCheckResult> RunAsync(BackupProfile profile, IProgress<long>? progress, CancellationToken token)
+        => Task.Run(() => Run(profile, progress, token), token);
 
-    private static SafetyCheckResult Run(BackupProfile profile, CancellationToken token)
+    private static SafetyCheckResult Run(BackupProfile profile, IProgress<long>? progress, CancellationToken token)
     {
         var result = new SafetyCheckResult();
         var source = RobocopyCommand.NormalizePath(profile.Source);
@@ -49,41 +53,64 @@ public static class SafetyCheck
 
         if (!result.IsOk) return result;
 
-        // Dateien zählen
-        var options = new EnumerationOptions
+        if (profile.Mode != CopyMode.Mirror)
         {
-            RecurseSubdirectories = true,
-            IgnoreInaccessible = true,
-            AttributesToSkip = FileAttributes.System, // z.B. "System Volume Information", "$RECYCLE.BIN"
-        };
-
-        var sourceFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var file in new DirectoryInfo(source).EnumerateFiles("*", options))
-        {
-            token.ThrowIfCancellationRequested();
-            sourceFiles.Add(Path.GetRelativePath(source, file.FullName));
-            result.SourceBytes += file.Length;
-        }
-        result.SourceFiles = sourceFiles.Count;
-
-        if (result.SourceFiles == 0)
-        {
-            if (profile.Mode == CopyMode.Mirror)
-                result.Errors.Add("Die Quelle ist leer! Beim Spiegeln (/MIR) würde das komplette Ziel gelöscht.");
-            else
+            // Kopieren/Verschieben löschen im Ziel nichts: es reicht zu wissen, dass die Quelle
+            // nicht leer ist. Kein vollständiger Scan nötig – das spart bei großen Laufwerken viel Zeit.
+            if (!EnumerateFiles(source).Any())
                 result.Warnings.Add("Die Quelle ist leer – es gibt nichts zu kopieren.");
-            return result;
         }
-
-        if (profile.Mode == CopyMode.Mirror && Directory.Exists(target))
+        else
         {
-            foreach (var file in new DirectoryInfo(target).EnumerateFiles("*", options))
+            // Spiegeln: Quelle und Ziel gleichzeitig einlesen (meist zwei verschiedene Laufwerke).
+            long scanned = 0;
+            void Count()
             {
-                token.ThrowIfCancellationRequested();
-                if (!sourceFiles.Contains(Path.GetRelativePath(target, file.FullName)))
-                    result.FilesToDelete++;
+                long n = Interlocked.Increment(ref scanned);
+                if (n % 2000 == 0) progress?.Report(n);
             }
 
+            var sourceTask = Task.Run(() =>
+            {
+                var files = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                long bytes = 0;
+                foreach (var (relativePath, length) in EnumerateFiles(source))
+                {
+                    token.ThrowIfCancellationRequested();
+                    files.Add(relativePath);
+                    bytes += length;
+                    Count();
+                }
+                return (files, bytes);
+            }, token);
+
+            var targetTask = Task.Run(() =>
+            {
+                var files = new List<string>();
+                if (!Directory.Exists(target)) return files;
+                foreach (var (relativePath, _) in EnumerateFiles(target))
+                {
+                    token.ThrowIfCancellationRequested();
+                    files.Add(relativePath);
+                    Count();
+                }
+                return files;
+            }, token);
+
+            var (sourceFiles, sourceBytes) = sourceTask.GetAwaiter().GetResult();
+            var targetFiles = targetTask.GetAwaiter().GetResult();
+
+            result.IsCounted = true;
+            result.SourceFiles = sourceFiles.Count;
+            result.SourceBytes = sourceBytes;
+
+            if (result.SourceFiles == 0)
+            {
+                result.Errors.Add("Die Quelle ist leer! Beim Spiegeln (/MIR) würde das komplette Ziel gelöscht.");
+                return result;
+            }
+
+            result.FilesToDelete = targetFiles.Count(f => !sourceFiles.Contains(f));
             if (result.FilesToDelete >= DeleteWarningThreshold)
                 result.Warnings.Add($"Im Ziel werden {result.FilesToDelete:N0} Dateien GELÖSCHT, die es in der Quelle nicht mehr gibt.");
         }
@@ -92,6 +119,36 @@ public static class SafetyCheck
             result.Warnings.Add("Modus „Verschieben“: Die Dateien werden nach dem Kopieren in der QUELLE gelöscht.");
 
         return result;
+    }
+
+    private static readonly EnumerationOptions ScanOptions = new()
+    {
+        RecurseSubdirectories = true,
+        IgnoreInaccessible = true,
+        AttributesToSkip = FileAttributes.System, // z.B. "System Volume Information", "$RECYCLE.BIN"
+    };
+
+    /// <summary>
+    /// Liefert alle Dateien unterhalb von <paramref name="root"/> als (relativer Pfad, Größe).
+    /// Nutzt FileSystemEnumerable direkt – ohne FileInfo-Objekt pro Datei.
+    /// </summary>
+    private static IEnumerable<(string RelativePath, long Length)> EnumerateFiles(string root)
+    {
+        var fullRoot = Path.GetFullPath(root);
+        int rootLength = fullRoot.TrimEnd('\\', '/').Length;
+
+        return new FileSystemEnumerable<(string, long)>(
+            fullRoot,
+            (ref FileSystemEntry entry) =>
+            {
+                var directory = entry.Directory;
+                var relativeDirectory = directory.Length > rootLength ? directory[(rootLength + 1)..] : [];
+                return (Path.Join(relativeDirectory, entry.FileName), entry.Length);
+            },
+            ScanOptions)
+        {
+            ShouldIncludePredicate = (ref FileSystemEntry entry) => !entry.IsDirectory,
+        };
     }
 
     private static string WithTrailingSeparator(string path)
