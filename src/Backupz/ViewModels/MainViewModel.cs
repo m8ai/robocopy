@@ -7,11 +7,11 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 using Microsoft.Win32;
-using UsbBackup.Infrastructure;
-using UsbBackup.Models;
-using UsbBackup.Services;
+using Backupz.Infrastructure;
+using Backupz.Models;
+using Backupz.Services;
 
-namespace UsbBackup.ViewModels;
+namespace Backupz.ViewModels;
 
 public enum StatusKind { Info, Running, Success, Warning, Error }
 
@@ -40,7 +40,7 @@ public sealed class MainViewModel : ObservableObject
         catch (Exception ex)
         {
             MessageBox.Show($"Die Profile konnten nicht geladen werden:\n{ex.Message}\n\nDatei: {AppPaths.ProfilesFile}",
-                            "UsbBackup", MessageBoxButton.OK, MessageBoxImage.Warning);
+                            AppInfo.ShortName, MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
         SelectedProfile = Profiles.FirstOrDefault();
@@ -360,7 +360,7 @@ public sealed class MainViewModel : ObservableObject
     {
         if (IsRunning)
         {
-            if (MessageBox.Show("Ein Backup läuft noch. Abbrechen und beenden?", "UsbBackup",
+            if (MessageBox.Show("Ein Backup läuft noch. Abbrechen und beenden?", AppInfo.ShortName,
                                 MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
                 return false;
             _cts?.Cancel();

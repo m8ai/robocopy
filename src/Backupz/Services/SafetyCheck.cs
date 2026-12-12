@@ -1,6 +1,6 @@
-using UsbBackup.Models;
+using Backupz.Models;
 
-namespace UsbBackup.Services;
+namespace Backupz.Services;
 
 public sealed class SafetyCheckResult
 {

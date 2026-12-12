@@ -1,6 +1,6 @@
-using UsbBackup.Models;
+using Backupz.Models;
 
-namespace UsbBackup.Services;
+namespace Backupz.Services;
 
 /// <summary>Baut die robocopy-Parameter aus einem Profil.</summary>
 public static class RobocopyCommand

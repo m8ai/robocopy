@@ -1,9 +1,9 @@
 using System.Text.Json;
-using UsbBackup.Models;
+using Backupz.Models;
 
-namespace UsbBackup.Services;
+namespace Backupz.Services;
 
-/// <summary>Speichert die Profile als JSON unter %APPDATA%\UsbBackup\profiles.json.</summary>
+/// <summary>Speichert die Profile als JSON unter %APPDATA%\backupz\profiles.json.</summary>
 public static class ProfileStore
 {
     private static readonly JsonSerializerOptions Options = new()

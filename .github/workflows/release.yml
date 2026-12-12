@@ -1,7 +1,7 @@
 name: Release
 
-# Bei jedem Push in den Branch: UsbBackup.exe mit .NET 11 bauen.
-# Gibt es zur Version aus src/UsbBackup/UsbBackup.csproj (<Version>) noch kein Release,
+# Bei jedem Push in den Branch: backupz.exe mit .NET 11 bauen.
+# Gibt es zur Version aus src/Backupz/Backupz.csproj (<Version>) noch kein Release,
 # legt der Workflow Tag (v<Version>) und Release selbst an.
 # Neue Version veröffentlichen = <Version> im Projekt erhöhen und pushen.
 on:
@@ -35,9 +35,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          [xml]$proj = Get-Content src/UsbBackup/UsbBackup.csproj
+          [xml]$proj = Get-Content src/Backupz/Backupz.csproj
           $version = ($proj.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1).Version
-          if (-not $version) { throw "Keine <Version> in UsbBackup.csproj gefunden." }
+          if (-not $version) { throw "Keine <Version> in Backupz.csproj gefunden." }
           $tag = "v$version"
           gh release view $tag *> $null
           $exists = ($LASTEXITCODE -eq 0)
@@ -49,14 +49,14 @@ jobs:
 
       - name: Veröffentlichen (kleine EXE, benötigt die .NET 11 Desktop Runtime)
         run: >
-          dotnet publish src/UsbBackup -c Release -r win-x64 --self-contained false
+          dotnet publish src/Backupz -c Release -r win-x64 --self-contained false
           -p:PublishSingleFile=true -p:DebugType=none
           -o publish
 
       - uses: actions/upload-artifact@v4
         with:
-          name: UsbBackup-${{ steps.version.outputs.version }}
-          path: publish/UsbBackup.exe
+          name: backupz-${{ steps.version.outputs.version }}
+          path: publish/backupz.exe
 
       - name: GitHub-Release erstellen
         if: steps.version.outputs.exists == 'false'
@@ -65,10 +65,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $notes = @"
-          **UsbBackup** – Datensicherung mit robocopy über eine Oberfläche.
+          **backupz - the robocopy gui** – Datensicherung mit robocopy über eine Oberfläche.
 
           ### Installation
-          ``UsbBackup.exe`` herunterladen und starten.
+          ``backupz.exe`` herunterladen und starten.
 
           Voraussetzung ist die **.NET 11 Desktop Runtime** (x64):
           https://dotnet.microsoft.com/download/dotnet/11.0
@@ -83,8 +83,11 @@ jobs:
           - Wiederholungen (/R), Wartezeit (/W), Multithreading (/MT), Logdatei (/UNILOG+)
           - Testlauf (/L), Live-Ausgabe, Abbrechen
           - Sicherheitsprüfungen vor dem Start (Laufwerk vorhanden, Quelle nicht leer, Warnung bei vielen Löschungen)
+
+          Profile und Logs liegen unter ``%APPDATA%\backupz``. Profile aus der Vorgängerversion
+          (``%APPDATA%\UsbBackup``) werden beim ersten Start automatisch übernommen.
           "@
-          gh release create "${{ steps.version.outputs.tag }}" publish/UsbBackup.exe `
+          gh release create "${{ steps.version.outputs.tag }}" publish/backupz.exe `
             --target "${{ github.sha }}" `
-            --title "UsbBackup ${{ steps.version.outputs.version }}" `
+            --title "backupz ${{ steps.version.outputs.version }}" `
             --notes $notes

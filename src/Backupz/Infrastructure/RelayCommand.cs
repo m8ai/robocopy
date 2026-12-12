@@ -1,6 +1,6 @@
 using System.Windows.Input;
 
-namespace UsbBackup.Infrastructure;
+namespace Backupz.Infrastructure;
 
 public sealed class RelayCommand(Action execute, Func<bool>? canExecute = null) : ICommand
 {

@@ -7,15 +7,21 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>UsbBackup</AssemblyName>
-    <RootNamespace>UsbBackup</RootNamespace>
-    <Product>UsbBackup</Product>
-    <Version>1.0.1</Version>
+    <AssemblyName>backupz</AssemblyName>
+    <RootNamespace>Backupz</RootNamespace>
+    <Product>backupz - the robocopy gui</Product>
+    <ApplicationIcon>Assets\backupz.ico</ApplicationIcon>
+    <Version>1.1.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
     <!-- WPF lässt System.IO bei den impliziten usings weg -->
     <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\backupz.ico" />
+    <Resource Include="Assets\backupz.png" />
   </ItemGroup>
 
 </Project>

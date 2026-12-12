@@ -1,7 +1,7 @@
-<Application x:Class="UsbBackup.App"
+<Application x:Class="Backupz.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:infra="clr-namespace:UsbBackup.Infrastructure"
+             xmlns:infra="clr-namespace:Backupz.Infrastructure"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
         <infra:InverseBoolConverter x:Key="InverseBool" />

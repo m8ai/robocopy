@@ -1,5 +1,5 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/UsbBackup/UsbBackup.csproj" />
+    <Project Path="src/Backupz/Backupz.csproj" />
   </Folder>
 </Solution>

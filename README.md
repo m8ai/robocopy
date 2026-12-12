@@ -1,4 +1,6 @@
-# UsbBackup
+<img src="src/Backupz/Assets/backupz.png" width="96" align="right" />
+
+# backupz - the robocopy gui
 
 Kleines Windows-Programm (WPF, .NET 11), mit dem robocopy-Befehle über eine
 Oberfläche eingestellt, als **Backup-Profile** gespeichert und ausgeführt werden –
@@ -12,23 +14,23 @@ Ersetzt das alte Skript `Backup_Skript_-_USB_Festplatten.bat`
 Voraussetzung: .NET 11 SDK.
 
 ```
-dotnet run --project src\UsbBackup
+dotnet run --project src\Backupz
 ```
 
-Als einzelne `.exe` (läuft ohne installiertes .NET):
+Als einzelne `.exe` (benötigt die .NET 11 Desktop Runtime):
 
 ```
-dotnet publish src\UsbBackup -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -o publish
+dotnet publish src\Backupz -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish
 ```
 
-Die Datei liegt dann unter `publish\UsbBackup.exe`.
+Die Datei liegt dann unter `publish\backupz.exe`.
 
 ## Release
 
 Bei jedem Push baut GitHub Actions (`.github/workflows/release.yml`) die EXE mit .NET 11
 (framework-dependent, ca. 200 KB – benötigt die .NET 11 Desktop Runtime).
-Gibt es zur `<Version>` aus `src/UsbBackup/UsbBackup.csproj` noch kein Release, wird
-automatisch eines (`v<Version>`) mit `UsbBackup.exe` erstellt. Für eine neue Version die
+Gibt es zur `<Version>` aus `src/Backupz/Backupz.csproj` noch kein Release, wird
+automatisch eines (`v<Version>`) mit `backupz.exe` erstellt. Für eine neue Version die
 Nummer im Projekt erhöhen und pushen.
 
 ## Funktionen
@@ -70,13 +72,16 @@ Fenster lesbar bleibt). Der fertige Befehl wird live angezeigt und kann kopiert 
 
 ## Speicherorte
 
-- Profile: `%APPDATA%\UsbBackup\profiles.json`
-- Logs (Standard): `%APPDATA%\UsbBackup\Logs`
+Profile aus der Vorgängerversion (`%APPDATA%\UsbBackup`) werden beim ersten Start übernommen.
+
+- Profile: `%APPDATA%\backupz\profiles.json`
+- Logs (Standard): `%APPDATA%\backupz\Logs`
 
 ## Projektaufbau
 
 ```
-src/UsbBackup/
+src/Backupz/
+  Assets/backupz.ico/.png       App-Logo (erzeugt mit tools/make_icon.py)
   App.xaml, MainWindow.xaml     Oberfläche
   ViewModels/MainViewModel.cs   Logik der Oberfläche (Profile, Start, Ausgabe)
   Models/BackupProfile.cs       ein Profil

@@ -1,13 +1,14 @@
 using System.Windows;
 using System.Windows.Threading;
 
-namespace UsbBackup;
+namespace Backupz;
 
 public partial class App : Application
 {
     protected override void OnStartup(StartupEventArgs e)
     {
         DispatcherUnhandledException += OnUnhandledException;
+        Services.AppPaths.MigrateLegacyData();
         base.OnStartup(e);
     }
 

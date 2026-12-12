@@ -2,9 +2,9 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
-using UsbBackup.ViewModels;
+using Backupz.ViewModels;
 
-namespace UsbBackup;
+namespace Backupz;
 
 public partial class MainWindow : Window
 {

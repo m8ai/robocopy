@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace UsbBackup.Infrastructure;
+namespace Backupz.Infrastructure;
 
 public abstract class ObservableObject : INotifyPropertyChanged
 {

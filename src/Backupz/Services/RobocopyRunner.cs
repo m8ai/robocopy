@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 
-namespace UsbBackup.Services;
+namespace Backupz.Services;
 
 public static class RobocopyRunner
 {

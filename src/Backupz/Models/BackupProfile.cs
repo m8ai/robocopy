@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
-using UsbBackup.Infrastructure;
+using Backupz.Infrastructure;
 
-namespace UsbBackup.Models;
+namespace Backupz.Models;
 
 public enum CopyMode
 {

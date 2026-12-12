@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Windows.Data;
 
-namespace UsbBackup.Infrastructure;
+namespace Backupz.Infrastructure;
 
 public sealed class InverseBoolConverter : IValueConverter
 {
