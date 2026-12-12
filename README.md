@@ -23,6 +23,13 @@ dotnet publish src\UsbBackup -c Release -r win-x64 --self-contained -p:PublishSi
 
 Die Datei liegt dann unter `publish\UsbBackup.exe`.
 
+## Release
+
+Bei jedem Push baut GitHub Actions (`.github/workflows/release.yml`) die EXE mit .NET 11.
+Gibt es zur `<Version>` aus `src/UsbBackup/UsbBackup.csproj` noch kein Release, wird
+automatisch eines (`v<Version>`) mit `UsbBackup.exe` erstellt. Für eine neue Version die
+Nummer im Projekt erhöhen und pushen.
+
 ## Funktionen
 
 **Profile** (linke Seite): anlegen, duplizieren, löschen. Jedes Profil zeigt, wann es

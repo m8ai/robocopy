@@ -1,20 +1,23 @@
 name: Release
 
-# Baut UsbBackup.exe mit .NET 11 und hängt sie an ein GitHub-Release an.
-# Auslöser: Tag wie v1.0.0 pushen ODER auf GitHub ein Release veröffentlichen.
+# Bei jedem Push in den Branch: UsbBackup.exe mit .NET 11 bauen.
+# Gibt es zur Version aus src/UsbBackup/UsbBackup.csproj (<Version>) noch kein Release,
+# legt der Workflow Tag (v<Version>) und Release selbst an.
+# Neue Version veröffentlichen = <Version> im Projekt erhöhen und pushen.
 on:
   push:
-    tags: ['v*']
-  release:
-    types: [published]
+    branches: ['claude/hopeful-fermi-8g1qt7']
+    paths:
+      - 'src/**'
+      - '.github/workflows/release.yml'
   workflow_dispatch:
 
 permissions:
   contents: write
 
-# Tag-Push und Release-Event können gleichzeitig kommen -> nacheinander ausführen.
 concurrency:
-  group: release-${{ github.event.release.tag_name || github.ref_name }}
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -26,29 +29,37 @@ jobs:
         with:
           dotnet-version: '11.0.x'
 
-      - name: Version aus Tag bestimmen
+      - name: Version aus dem Projekt lesen
         id: version
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          $tag = "${{ github.event.release.tag_name || github.ref_name }}"
-          "tag=$tag" >> $env:GITHUB_OUTPUT
-          $version = if ($tag -match '^v(\d+\.\d+\.\d+)') { $Matches[1] } else { '0.0.0' }
+          [xml]$proj = Get-Content src/UsbBackup/UsbBackup.csproj
+          $version = ($proj.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1).Version
+          if (-not $version) { throw "Keine <Version> in UsbBackup.csproj gefunden." }
+          $tag = "v$version"
+          gh release view $tag *> $null
+          $exists = ($LASTEXITCODE -eq 0)
           "version=$version" >> $env:GITHUB_OUTPUT
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "exists=$($exists.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          if ($exists) { Write-Host "Release $tag existiert bereits – es wird nur gebaut." }
+          exit 0
 
       - name: Veröffentlichen (einzelne EXE, ohne .NET-Installation lauffähig)
         run: >
           dotnet publish src/UsbBackup -c Release -r win-x64 --self-contained
           -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:DebugType=none
-          -p:Version=${{ steps.version.outputs.version }}
           -o publish
 
       - uses: actions/upload-artifact@v4
         with:
-          name: UsbBackup
+          name: UsbBackup-${{ steps.version.outputs.version }}
           path: publish/UsbBackup.exe
 
-      - name: GitHub-Release erstellen bzw. EXE anhängen
-        if: startsWith(steps.version.outputs.tag, 'v')
+      - name: GitHub-Release erstellen
+        if: steps.version.outputs.exists == 'false'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -68,14 +79,7 @@ jobs:
           - Testlauf (/L), Live-Ausgabe, Abbrechen
           - Sicherheitsprüfungen vor dem Start (Laufwerk vorhanden, Quelle nicht leer, Warnung bei vielen Löschungen)
           "@
-          $tag = "${{ steps.version.outputs.tag }}"
-          gh release view $tag *> $null
-          if ($LASTEXITCODE -eq 0) {
-            # Release existiert schon (z.B. auf GitHub angelegt) -> nur die EXE anhängen
-            gh release upload $tag publish/UsbBackup.exe --clobber
-          } else {
-            gh release create $tag publish/UsbBackup.exe `
-              --title "UsbBackup ${{ steps.version.outputs.version }}" `
-              --notes $notes
-          }
-          exit $LASTEXITCODE
+          gh release create "${{ steps.version.outputs.tag }}" publish/UsbBackup.exe `
+            --target "${{ github.sha }}" `
+            --title "UsbBackup ${{ steps.version.outputs.version }}" `
+            --notes $notes
