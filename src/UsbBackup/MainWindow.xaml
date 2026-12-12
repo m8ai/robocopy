@@ -1,0 +1,202 @@
+<Window x:Class="UsbBackup.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:UsbBackup.ViewModels"
+        Title="UsbBackup – Datensicherung mit robocopy"
+        Width="1100" Height="760" MinWidth="820" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI" FontSize="13"
+        Background="#F3F3F3">
+
+    <Window.DataContext>
+        <vm:MainViewModel />
+    </Window.DataContext>
+
+    <Grid Margin="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280" MinWidth="200" />
+            <ColumnDefinition Width="8" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ============================== Profilliste ============================== -->
+        <GroupBox Header="Backup-Profile" Grid.Column="0" Margin="0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Content="Neu" Command="{Binding AddProfileCommand}" MinWidth="0" />
+                    <Button Content="Duplizieren" Command="{Binding DuplicateProfileCommand}" MinWidth="0" />
+                    <Button Content="Löschen" Command="{Binding DeleteProfileCommand}" MinWidth="0" Margin="0" />
+                </StackPanel>
+                <ListBox ItemsSource="{Binding Profiles}"
+                         SelectedItem="{Binding SelectedProfile}"
+                         IsEnabled="{Binding IsRunning, Converter={StaticResource InverseBool}}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="4,6">
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Foreground="#555" FontSize="12" TextTrimming="CharacterEllipsis">
+                                    <Run Text="{Binding Source, Mode=OneWay}" /><Run Text="  →  " /><Run Text="{Binding Target, Mode=OneWay}" />
+                                </TextBlock>
+                                <TextBlock Text="{Binding LastRunText}" Foreground="#888" FontSize="11" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </GroupBox>
+
+        <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Stretch" Background="Transparent" />
+
+        <!-- ============================== Rechte Seite ============================== -->
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Einstellungen -->
+            <GroupBox Header="Einstellungen" Grid.Row="0" IsEnabled="{Binding CanEdit}">
+                <Grid DataContext="{Binding SelectedProfile}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Label Grid.Row="0" Content="Profilname:" />
+                    <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <Label Grid.Row="1" Content="Quelle:" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Source, UpdateSourceTrigger=PropertyChanged}" />
+                    <Button Grid.Row="1" Grid.Column="2" Content="Durchsuchen …" Style="{StaticResource BrowseButton}"
+                            Command="{Binding DataContext.BrowseSourceCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+
+                    <Label Grid.Row="2" Content="Ziel (externe Platte):" />
+                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Target, UpdateSourceTrigger=PropertyChanged}" />
+                    <Button Grid.Row="2" Grid.Column="2" Content="Durchsuchen …" Style="{StaticResource BrowseButton}"
+                            Command="{Binding DataContext.BrowseTargetCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+
+                    <Label Grid.Row="3" Content="Modus:" />
+                    <ComboBox Grid.Row="3" Grid.Column="1" HorizontalAlignment="Left" MinWidth="240"
+                              ItemsSource="{Binding DataContext.ModeOptions, RelativeSource={RelativeSource AncestorType=Window}}"
+                              DisplayMemberPath="Label" SelectedValuePath="Value"
+                              SelectedValue="{Binding Mode}" />
+                    <TextBlock Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" TextWrapping="Wrap" Foreground="#555" FontSize="12" Margin="0,0,0,6"
+                               Text="{Binding DataContext.ModeDescription, RelativeSource={RelativeSource AncestorType=Window}}" />
+
+                    <Label Grid.Row="5" Content="Bei Fehlern:" />
+                    <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal">
+                        <TextBox Width="60" Text="{Binding Retries, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="Wiederholungen (/R)" VerticalAlignment="Center" Margin="6,0,24,0" />
+                        <TextBox Width="60" Text="{Binding WaitSeconds, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="Sekunden warten (/W)" VerticalAlignment="Center" Margin="6,0,0,0" />
+                    </StackPanel>
+
+                    <Label Grid.Row="6" Content="Leistung:" />
+                    <StackPanel Grid.Row="6" Grid.Column="1" Orientation="Horizontal">
+                        <CheckBox Content="Multithreading (/MT) mit" IsChecked="{Binding UseMultithreading}" />
+                        <TextBox Width="50" Margin="8,3,6,3" Text="{Binding Threads, UpdateSourceTrigger=PropertyChanged}"
+                                 IsEnabled="{Binding UseMultithreading}" />
+                        <TextBlock Text="Threads" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <Label Grid.Row="7" Content="Logdatei:" VerticalAlignment="Top" Margin="0,6,0,0" />
+                    <StackPanel Grid.Row="7" Grid.Column="1">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Left" Content="schreiben (/UNILOG+) in" IsChecked="{Binding WriteLog}" Margin="0,3,8,3" />
+                            <TextBox Text="{Binding LogFolder, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding WriteLog}" />
+                        </DockPanel>
+                        <TextBlock Foreground="#777" FontSize="11"
+                                   Text="{Binding DataContext.DefaultLogFolderHint, RelativeSource={RelativeSource AncestorType=Window}}" />
+                    </StackPanel>
+                    <Button Grid.Row="7" Grid.Column="2" Content="Durchsuchen …" Style="{StaticResource BrowseButton}" VerticalAlignment="Top"
+                            IsEnabled="{Binding WriteLog}"
+                            Command="{Binding DataContext.BrowseLogFolderCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                </Grid>
+            </GroupBox>
+
+            <!-- Befehlsvorschau -->
+            <GroupBox Header="robocopy-Befehl" Grid.Row="1">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Kopieren" Style="{StaticResource BrowseButton}"
+                            Command="{Binding CopyCommandLineCommand}" />
+                    <TextBox Text="{Binding CommandPreview, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+                             FontFamily="Consolas" Background="#FAFAFA" />
+                </DockPanel>
+            </GroupBox>
+
+            <!-- Aktionen und Status -->
+            <DockPanel Grid.Row="2" Margin="0,0,0,8" LastChildFill="True">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                    <Button Content="Backup starten" Style="{StaticResource PrimaryButton}" Command="{Binding RunCommand}" />
+                    <Button Content="Testlauf (/L)" Command="{Binding DryRunCommand}"
+                            ToolTip="robocopy zeigt nur an, was passieren würde – es wird nichts kopiert oder gelöscht." />
+                    <Button Content="Abbrechen" Command="{Binding CancelCommand}" />
+                    <Button Content="Speichern" Command="{Binding SaveCommand}" />
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Log-Ordner" Command="{Binding OpenLogFolderCommand}" MinWidth="0" />
+                    <Button Content="Ausgabe leeren" Command="{Binding ClearOutputCommand}" MinWidth="0" Margin="0" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0">
+                    <ProgressBar Width="80" Height="8" IsIndeterminate="{Binding IsRunning}" Margin="0,0,10,0"
+                                 Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding StatusKind}" Value="Success">
+                                        <Setter Property="Foreground" Value="#107C10" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding StatusKind}" Value="Warning">
+                                        <Setter Property="Foreground" Value="#B35C00" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding StatusKind}" Value="Error">
+                                        <Setter Property="Foreground" Value="#C42B1C" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding StatusKind}" Value="Running">
+                                        <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Ausgabe -->
+            <ListBox x:Name="OutputList" Grid.Row="3" ItemsSource="{Binding Output}"
+                     FontFamily="Consolas" FontSize="12" Background="#1E1E1E" Foreground="#DDDDDD" BorderThickness="0"
+                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                     SelectionMode="Extended">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Padding" Value="4,0" />
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.InputBindings>
+                    <KeyBinding Key="C" Modifiers="Control" Command="ApplicationCommands.Copy" />
+                </ListBox.InputBindings>
+                <ListBox.CommandBindings>
+                    <CommandBinding Command="ApplicationCommands.Copy" Executed="CopyOutput_Executed" />
+                </ListBox.CommandBindings>
+            </ListBox>
+        </Grid>
+    </Grid>
+</Window>
