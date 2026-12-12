@@ -12,6 +12,10 @@ on:
 permissions:
   contents: write
 
+# Tag-Push und Release-Event können gleichzeitig kommen -> nacheinander ausführen.
+concurrency:
+  group: release-${{ github.event.release.tag_name || github.ref_name }}
+
 jobs:
   release:
     runs-on: windows-latest
