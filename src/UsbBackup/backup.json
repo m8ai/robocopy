@@ -1,0 +1,26 @@
+{
+  // Ordner für Logdateien (relativ zur .exe oder absolut). Leer = kein Log.
+  "LogDirectory": "logs",
+
+  // Ab so vielen zu löschenden Dateien im Ziel wird nachgefragt.
+  "DeleteWarningThreshold": 50,
+
+  "Jobs": [
+    {
+      "Name": "Fotos",
+      "Source": "F:\\",
+      "Target": "G:\\",
+
+      // Optional: Diese Datei muss im Ziel liegen, sonst wird abgebrochen.
+      // Schützt davor, auf die falsche Platte zu spiegeln. Leer = keine Prüfung.
+      "TargetMarkerFile": "",
+
+      "Retries": 6,
+      "WaitSeconds": 10,
+      "ExcludeHiddenAndSystem": true,
+
+      // Zusätzliche robocopy-Parameter, z.B. ["/XD", "Temp", "/MT:8"]
+      "ExtraOptions": []
+    }
+  ]
+}

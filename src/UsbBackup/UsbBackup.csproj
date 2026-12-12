@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>UsbBackup</AssemblyName>
+    <RootNamespace>UsbBackup</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Update="backup.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
