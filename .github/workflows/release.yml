@@ -1,9 +1,12 @@
 name: Release
 
-# Erstellt ein GitHub-Release mit UsbBackup.exe, sobald ein Tag wie v1.0.0 gepusht wird.
+# Baut UsbBackup.exe mit .NET 11 und hängt sie an ein GitHub-Release an.
+# Auslöser: Tag wie v1.0.0 pushen ODER auf GitHub ein Release veröffentlichen.
 on:
   push:
     tags: ['v*']
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -23,7 +26,8 @@ jobs:
         id: version
         shell: pwsh
         run: |
-          $tag = "${{ github.ref_name }}"
+          $tag = "${{ github.event.release.tag_name || github.ref_name }}"
+          "tag=$tag" >> $env:GITHUB_OUTPUT
           $version = if ($tag -match '^v(\d+\.\d+\.\d+)') { $Matches[1] } else { '0.0.0' }
           "version=$version" >> $env:GITHUB_OUTPUT
 
@@ -39,8 +43,8 @@ jobs:
           name: UsbBackup
           path: publish/UsbBackup.exe
 
-      - name: GitHub-Release erstellen
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: GitHub-Release erstellen bzw. EXE anhängen
+        if: startsWith(steps.version.outputs.tag, 'v')
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -60,6 +64,14 @@ jobs:
           - Testlauf (/L), Live-Ausgabe, Abbrechen
           - Sicherheitsprüfungen vor dem Start (Laufwerk vorhanden, Quelle nicht leer, Warnung bei vielen Löschungen)
           "@
-          gh release create "${{ github.ref_name }}" publish/UsbBackup.exe `
-            --title "UsbBackup ${{ steps.version.outputs.version }}" `
-            --notes $notes
+          $tag = "${{ steps.version.outputs.tag }}"
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            # Release existiert schon (z.B. auf GitHub angelegt) -> nur die EXE anhängen
+            gh release upload $tag publish/UsbBackup.exe --clobber
+          } else {
+            gh release create $tag publish/UsbBackup.exe `
+              --title "UsbBackup ${{ steps.version.outputs.version }}" `
+              --notes $notes
+          }
+          exit $LASTEXITCODE
