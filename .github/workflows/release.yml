@@ -47,10 +47,10 @@ jobs:
           if ($exists) { Write-Host "Release $tag existiert bereits – es wird nur gebaut." }
           exit 0
 
-      - name: Veröffentlichen (einzelne EXE, ohne .NET-Installation lauffähig)
+      - name: Veröffentlichen (kleine EXE, benötigt die .NET 11 Desktop Runtime)
         run: >
-          dotnet publish src/UsbBackup -c Release -r win-x64 --self-contained
-          -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:DebugType=none
+          dotnet publish src/UsbBackup -c Release -r win-x64 --self-contained false
+          -p:PublishSingleFile=true -p:DebugType=none
           -o publish
 
       - uses: actions/upload-artifact@v4
@@ -68,7 +68,12 @@ jobs:
           **UsbBackup** – Datensicherung mit robocopy über eine Oberfläche.
 
           ### Installation
-          ``UsbBackup.exe`` herunterladen und starten. Eine .NET-Installation ist nicht nötig.
+          ``UsbBackup.exe`` herunterladen und starten.
+
+          Voraussetzung ist die **.NET 11 Desktop Runtime** (x64):
+          https://dotnet.microsoft.com/download/dotnet/11.0
+          Fehlt sie, zeigt Windows beim Start einen Hinweis mit Download-Link.
+
           Da die Datei nicht signiert ist, warnt Windows SmartScreen beim ersten Start:
           „Weitere Informationen“ → „Trotzdem ausführen“.
 

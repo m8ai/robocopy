@@ -25,7 +25,8 @@ Die Datei liegt dann unter `publish\UsbBackup.exe`.
 
 ## Release
 
-Bei jedem Push baut GitHub Actions (`.github/workflows/release.yml`) die EXE mit .NET 11.
+Bei jedem Push baut GitHub Actions (`.github/workflows/release.yml`) die EXE mit .NET 11
+(framework-dependent, ca. 200 KB – benötigt die .NET 11 Desktop Runtime).
 Gibt es zur `<Version>` aus `src/UsbBackup/UsbBackup.csproj` noch kein Release, wird
 automatisch eines (`v<Version>`) mit `UsbBackup.exe` erstellt. Für eine neue Version die
 Nummer im Projekt erhöhen und pushen.
