@@ -1,0 +1,65 @@
+name: Release
+
+# Erstellt ein GitHub-Release mit UsbBackup.exe, sobald ein Tag wie v1.0.0 gepusht wird.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Version aus Tag bestimmen
+        id: version
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $version = if ($tag -match '^v(\d+\.\d+\.\d+)') { $Matches[1] } else { '0.0.0' }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Veröffentlichen (einzelne EXE, ohne .NET-Installation lauffähig)
+        run: >
+          dotnet publish src/UsbBackup -c Release -r win-x64 --self-contained
+          -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:DebugType=none
+          -p:Version=${{ steps.version.outputs.version }}
+          -o publish
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UsbBackup
+          path: publish/UsbBackup.exe
+
+      - name: GitHub-Release erstellen
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = @"
+          **UsbBackup** – Datensicherung mit robocopy über eine Oberfläche.
+
+          ### Installation
+          ``UsbBackup.exe`` herunterladen und starten. Eine .NET-Installation ist nicht nötig.
+          Da die Datei nicht signiert ist, warnt Windows SmartScreen beim ersten Start:
+          „Weitere Informationen“ → „Trotzdem ausführen“.
+
+          ### Funktionen
+          - Backup-Profile anlegen, duplizieren, löschen und speichern
+          - Modus: Spiegeln (/MIR), Kopieren (/E), Verschieben (/E /MOVE)
+          - Wiederholungen (/R), Wartezeit (/W), Multithreading (/MT), Logdatei (/UNILOG+)
+          - Testlauf (/L), Live-Ausgabe, Abbrechen
+          - Sicherheitsprüfungen vor dem Start (Laufwerk vorhanden, Quelle nicht leer, Warnung bei vielen Löschungen)
+          "@
+          gh release create "${{ github.ref_name }}" publish/UsbBackup.exe `
+            --title "UsbBackup ${{ steps.version.outputs.version }}" `
+            --notes $notes
