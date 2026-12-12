@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/UsbBackup.Core/UsbBackup.Core.csproj" />
+    <Project Path="src/UsbBackup.Gui/UsbBackup.Gui.csproj" />
+    <Project Path="src/UsbBackup/UsbBackup.csproj" />
+  </Folder>
+</Solution>

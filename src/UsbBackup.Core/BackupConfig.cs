@@ -13,9 +13,24 @@ public sealed class BackupConfig
         PropertyNameCaseInsensitive = true,
         ReadCommentHandling = JsonCommentHandling.Skip,
         AllowTrailingCommas = true,
+        WriteIndented = true,
     };
 
-    public static BackupConfig Load(string path)
+    public static string DefaultPath => Path.Combine(AppContext.BaseDirectory, "backup.json");
+
+    public void Save(string path) => File.WriteAllText(path, JsonSerializer.Serialize(this, JsonOptions));
+
+    /// <summary>Lädt die Datei oder liefert eine Standardkonfiguration, falls sie fehlt.</summary>
+    public static BackupConfig LoadOrDefault(string path)
+        => File.Exists(path) ? Load(path, requireJobs: false) : CreateDefault();
+
+    public static BackupConfig CreateDefault() => new()
+    {
+        LogDirectory = "logs",
+        Jobs = [new BackupJob { Name = "Fotos", Source = @"F:\", Target = @"G:\" }],
+    };
+
+    public static BackupConfig Load(string path, bool requireJobs = true)
     {
         if (!File.Exists(path))
             throw new FileNotFoundException($"Konfigurationsdatei nicht gefunden: {path}");
@@ -23,14 +38,8 @@ public sealed class BackupConfig
         var config = JsonSerializer.Deserialize<BackupConfig>(File.ReadAllText(path), JsonOptions)
                      ?? throw new InvalidDataException("Konfigurationsdatei ist leer.");
 
-        if (config.Jobs.Count == 0)
+        if (requireJobs && config.Jobs.Count == 0)
             throw new InvalidDataException("In der Konfiguration ist kein Job eingetragen.");
-
-        foreach (var job in config.Jobs)
-        {
-            if (string.IsNullOrWhiteSpace(job.Source) || string.IsNullOrWhiteSpace(job.Target))
-                throw new InvalidDataException($"Job '{job.Name}': Source und Target müssen gesetzt sein.");
-        }
 
         return config;
     }
@@ -46,4 +55,6 @@ public sealed class BackupJob
     public int WaitSeconds { get; set; } = 10;
     public bool ExcludeHiddenAndSystem { get; set; } = true;
     public List<string> ExtraOptions { get; set; } = [];
+
+    public override string ToString() => $"{Name}  ({Source} → {Target})";
 }

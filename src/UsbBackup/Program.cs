@@ -5,7 +5,7 @@ using UsbBackup;
 //   --yes       keine Rückfragen (z.B. für die Aufgabenplanung)
 //   --no-pause  am Ende nicht auf Tastendruck warten
 
-var configPath = Path.Combine(AppContext.BaseDirectory, "backup.json");
+var configPath = BackupConfig.DefaultPath;
 bool dryRun = false, assumeYes = false, pause = true;
 
 for (int i = 0; i < args.Length; i++)
@@ -47,7 +47,7 @@ int RunAll()
         throw new PlatformNotSupportedException("robocopy gibt es nur unter Windows.");
 
     var config = BackupConfig.Load(configPath);
-    var logFile = PrepareLogFile(config.LogDirectory);
+    var logFile = RobocopyRunner.CreateLogFile(config.LogDirectory);
     int worst = 0;
 
     foreach (var job in config.Jobs)
@@ -68,25 +68,18 @@ int RunAll()
 int RunJob(BackupJob job, BackupConfig config, string? logFile)
 {
     // 1. Sicherheitsprüfungen – bei /MIR ist ein falsches oder leeres Laufwerk gefährlich.
-    if (!Directory.Exists(job.Source))
-        return Fail($"Quelle {job.Source} nicht gefunden. Ist das Laufwerk angeschlossen?");
-    if (!Directory.Exists(job.Target))
-        return Fail($"Ziel {job.Target} nicht gefunden. Ist die USB-Festplatte angeschlossen?");
-    if (string.Equals(Path.GetFullPath(job.Source), Path.GetFullPath(job.Target), StringComparison.OrdinalIgnoreCase))
-        return Fail("Quelle und Ziel sind identisch.");
-    if (!string.IsNullOrWhiteSpace(job.TargetMarkerFile)
-        && !File.Exists(Path.Combine(job.Target, job.TargetMarkerFile)))
-        return Fail($"Markierungsdatei '{job.TargetMarkerFile}' fehlt im Ziel – ist das die richtige Festplatte?");
+    if (JobValidator.Validate(job) is { } error)
+        return Fail(error);
 
     // 2. Vorschau
     Console.WriteLine("Vergleiche Quelle und Ziel ...");
     var preview = MirrorPreview.Create(job);
     Console.WriteLine($"  Dateien in Quelle:        {preview.SourceFiles:N0}");
-    Console.WriteLine($"  Neu/geändert (kopieren):  {preview.NewOrChanged:N0}  ({FormatBytes(preview.BytesToCopy)})");
+    Console.WriteLine($"  Neu/geändert (kopieren):  {preview.NewOrChanged:N0}  ({JobValidator.FormatBytes(preview.BytesToCopy)})");
     Console.WriteLine($"  Im Ziel zu löschen:       {preview.ToDelete:N0}");
 
     if (preview.SourceFiles == 0)
-        return Fail("Die Quelle ist leer! /MIR würde das komplette Backup löschen – Abbruch.");
+        return Fail(JobValidator.EmptySourceMessage);
 
     if (preview.ToDelete >= config.DeleteWarningThreshold && !dryRun)
     {
@@ -116,17 +109,6 @@ int RunJob(BackupJob job, BackupConfig config, string? logFile)
     return code >= 8 ? code : 0;
 }
 
-string? PrepareLogFile(string? logDirectory)
-{
-    if (string.IsNullOrWhiteSpace(logDirectory))
-        return null;
-    var dir = Path.IsPathRooted(logDirectory)
-        ? logDirectory
-        : Path.Combine(AppContext.BaseDirectory, logDirectory);
-    Directory.CreateDirectory(dir);
-    return Path.Combine(dir, $"backup_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.log");
-}
-
 bool Confirm(string question)
 {
     Console.Write($"{question} [j/N] ");
@@ -146,13 +128,4 @@ static void WriteColored(string text, ConsoleColor color)
     Console.ForegroundColor = color;
     Console.WriteLine(text);
     Console.ForegroundColor = old;
-}
-
-static string FormatBytes(long bytes)
-{
-    string[] units = ["B", "KB", "MB", "GB", "TB"];
-    double value = bytes;
-    int unit = 0;
-    while (value >= 1024 && unit < units.Length - 1) { value /= 1024; unit++; }
-    return $"{value:0.##} {units[unit]}";
 }
