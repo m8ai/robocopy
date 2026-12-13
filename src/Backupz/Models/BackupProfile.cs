@@ -52,13 +52,6 @@ public sealed class BackupProfile : ObservableObject
     /// <summary>Ordner für Logdateien, leer = Standardordner.</summary>
     public string LogFolder { get => _logFolder; set => SetProperty(ref _logFolder, value); }
 
-    /// <summary>Position in der Profilliste.</summary>
-    public int Order { get; set; }
-
-    /// <summary>Dateiname im Profilordner (wird nicht gespeichert).</summary>
-    [JsonIgnore]
-    public string? FileName { get; set; }
-
     public DateTime? LastRun { get => _lastRun; set { if (SetProperty(ref _lastRun, value)) OnPropertyChanged(nameof(LastRunText)); } }
     public string? LastResult { get => _lastResult; set { if (SetProperty(ref _lastResult, value)) OnPropertyChanged(nameof(LastRunText)); } }
 

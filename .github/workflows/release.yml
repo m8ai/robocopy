@@ -84,8 +84,9 @@ jobs:
           - Testlauf (/L), Live-Ausgabe, Abbrechen
           - Sicherheitsprüfungen vor dem Start (Laufwerk vorhanden, Quelle nicht leer, Warnung bei vielen Löschungen)
 
-          Profile liegen unter ``%APPDATA%\backupz\profiles\`` (eine Datei pro Profil),
-          Logs unter ``%APPDATA%\backupz\Logs``. Profile älterer Versionen werden beim ersten Start automatisch übernommen.
+          Profile werden in ``backupz-profiles.json`` im Ordner der EXE gespeichert – die EXE also in einen
+          Ordner legen, in den sie schreiben darf (nicht unter ``C:\Programme``). Logs liegen standardmäßig unter
+          ``%APPDATA%\backupz\Logs``. Profile älterer Versionen werden beim ersten Start automatisch übernommen.
           "@
           gh release create "${{ steps.version.outputs.tag }}" publish/backupz.exe `
             --target "${{ github.sha }}" `

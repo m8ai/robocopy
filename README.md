@@ -72,12 +72,13 @@ Fenster lesbar bleibt). Der fertige Befehl wird live angezeigt und kann kopiert 
 
 ## Speicherorte
 
-Ältere Speicherorte werden beim ersten Start automatisch übernommen:
-`%APPDATA%\UsbBackup` (Version 1.0) und `%APPDATA%\backupz\profiles.json` (Version 1.1,
-bleibt als `profiles.json.bak` erhalten).
-
-- Profile: `%APPDATA%\backupz\profiles\` – eine Datei pro Profil, z.B. `Fotos.json`
+- Profile: `backupz-profiles.json` im selben Ordner wie `backupz.exe`
 - Logs (Standard): `%APPDATA%\backupz\Logs`
+
+Die EXE muss in einem Ordner liegen, in den sie schreiben darf (also z.B. nicht unter
+`C:\Programme`). Gibt es neben der EXE noch keine Profildatei, werden Profile älterer
+Versionen aus `%APPDATA%` übernommen (dort bleiben sie unverändert liegen).
+Eine beschädigte Profildatei wird als `backupz-profiles.json.defekt-<Datum>` gesichert.
 
 ## Projektaufbau
 
@@ -90,5 +91,5 @@ src/Backupz/
   Services/RobocopyCommand.cs   baut die robocopy-Parameter, übersetzt Exitcodes
   Services/RobocopyRunner.cs    startet robocopy und liest die Ausgabe
   Services/SafetyCheck.cs       Prüfungen vor dem Start
-  Services/ProfileStore.cs      Laden/Speichern der Profile
+  Services/ProfileStore.cs      Laden/Speichern der Profile (backupz-profiles.json)
 ```

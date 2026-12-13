@@ -39,12 +39,12 @@ public sealed class MainViewModel : ObservableObject
                 Profiles.Add(profile);
             if (errors.Count > 0)
                 MessageBox.Show("Einige Profile konnten nicht geladen werden:\n\n" + string.Join("\n", errors) +
-                                $"\n\nOrdner: {AppPaths.ProfilesFolder}",
+                                $"\n\nDatei: {AppPaths.ProfilesFile}",
                                 AppInfo.ShortName, MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Die Profile konnten nicht geladen werden:\n{ex.Message}\n\nOrdner: {AppPaths.ProfilesFolder}",
+            MessageBox.Show($"Die Profile konnten nicht geladen werden:\n{ex.Message}\n\nDatei: {AppPaths.ProfilesFile}",
                             AppInfo.ShortName, MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
