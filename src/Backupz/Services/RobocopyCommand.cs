@@ -40,8 +40,14 @@ public static class RobocopyCommand
     public static string ToCommandLine(IEnumerable<string> arguments)
         => "robocopy " + string.Join(' ', arguments.Select(a => a.Contains(' ') ? $"\"{a}\"" : a));
 
+    /// <summary>Logordner des Profils; leer = Standard, relative Pfade gelten ab dem Ordner der EXE.</summary>
     public static string GetLogFolder(BackupProfile profile)
-        => string.IsNullOrWhiteSpace(profile.LogFolder) ? AppPaths.DefaultLogFolder : profile.LogFolder;
+    {
+        var folder = profile.LogFolder.Trim();
+        if (folder.Length == 0)
+            return AppPaths.DefaultLogFolder;
+        return Path.IsPathFullyQualified(folder) ? folder : Path.GetFullPath(Path.Combine(AppPaths.AppFolder, folder));
+    }
 
     public static string CreateLogFileName(BackupProfile profile, DateTime time)
     {

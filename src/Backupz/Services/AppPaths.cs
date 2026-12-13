@@ -10,10 +10,11 @@ public static class AppPaths
     /// <summary>Alle Profile in einer Datei neben der EXE.</summary>
     public static string ProfilesFile => Path.Combine(AppFolder, "backupz-profiles.json");
 
-    /// <summary>Datenordner in %APPDATA% (Standard-Logordner).</summary>
-    public static string DataFolder { get; } = Path.Combine(AppData, "backupz");
+    /// <summary>Standard-Logordner: "logs" neben der EXE (backupz ist damit komplett portabel).</summary>
+    public static string DefaultLogFolder => Path.Combine(AppFolder, "logs");
 
-    public static string DefaultLogFolder => Path.Combine(DataFolder, "Logs");
+    /// <summary>Datenordner älterer Versionen in %APPDATA%.</summary>
+    private static string DataFolder { get; } = Path.Combine(AppData, "backupz");
 
     // Speicherorte älterer Versionen – werden beim ersten Start übernommen.
     public static string LegacyProfilesFolder => Path.Combine(DataFolder, "profiles");          // 1.2

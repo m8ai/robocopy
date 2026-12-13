@@ -73,9 +73,9 @@ Fenster lesbar bleibt). Der fertige Befehl wird live angezeigt und kann kopiert 
 ## Speicherorte
 
 - Profile: `backupz-profiles.json` im selben Ordner wie `backupz.exe`
-- Logs (Standard): `%APPDATA%\backupz\Logs`
+- Logs (Standard): Unterordner `logs` neben `backupz.exe` (pro Profil änderbar)
 
-Die EXE muss in einem Ordner liegen, in den sie schreiben darf (also z.B. nicht unter
+backupz ist damit komplett portabel, z.B. auf einem USB-Stick. Die EXE muss in einem Ordner liegen, in den sie schreiben darf (also z.B. nicht unter
 `C:\Programme`). Gibt es neben der EXE noch keine Profildatei, werden Profile älterer
 Versionen aus `%APPDATA%` übernommen (dort bleiben sie unverändert liegen).
 Eine beschädigte Profildatei wird als `backupz-profiles.json.defekt-<Datum>` gesichert.

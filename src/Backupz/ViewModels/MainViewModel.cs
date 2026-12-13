@@ -128,7 +128,8 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
-    public string DefaultLogFolderHint => $"Leer = Standardordner ({AppPaths.DefaultLogFolder})";
+    public string DefaultLogFolderHint =>
+        $"Leer = Standardordner ({AppPaths.DefaultLogFolder}). Relative Pfade gelten ab dem Ordner der EXE.";
 
     // ---------------------------------------------------------------- Commands
 

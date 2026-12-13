@@ -85,8 +85,9 @@ jobs:
           - Sicherheitsprüfungen vor dem Start (Laufwerk vorhanden, Quelle nicht leer, Warnung bei vielen Löschungen)
 
           Profile werden in ``backupz-profiles.json`` im Ordner der EXE gespeichert – die EXE also in einen
-          Ordner legen, in den sie schreiben darf (nicht unter ``C:\Programme``). Logs liegen standardmäßig unter
-          ``%APPDATA%\backupz\Logs``. Profile älterer Versionen werden beim ersten Start automatisch übernommen.
+          Ordner legen, in den sie schreiben darf (nicht unter ``C:\Programme``). Logs liegen standardmäßig im
+          Unterordner ``logs`` neben der EXE – backupz ist damit komplett portabel.
+          Profile älterer Versionen werden beim ersten Start automatisch übernommen.
           "@
           gh release create "${{ steps.version.outputs.tag }}" publish/backupz.exe `
             --target "${{ github.sha }}" `
