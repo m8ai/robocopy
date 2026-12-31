@@ -49,7 +49,14 @@ zuletzt lief und mit welchem Ergebnis.
 | Wiederholungen     | `/R:n`                                  |
 | Wartezeit          | `/W:n`                                  |
 | Multithreading     | `/MT:n`                                 |
+| Ordner auslassen   | `/XD` – Namen, Muster oder Pfade ab der Quelle, mit `;` getrennt |
+| Dateien auslassen  | `/XF` – z.B. `*.tmp; Thumbs.db`         |
+| Versteckte und Systemdateien auslassen | `/XA:SH`            |
 | Logdatei           | `/UNILOG+:<Ordner>\<Profil>_<Datum>.log /TEE` |
+
+`System Volume Information` und `$RECYCLE.BIN` werden immer ausgelassen. Was per `/XD`
+oder `/XF` ausgeschlossen ist, wird beim Spiegeln auch im Ziel nicht gelöscht: Schon
+gesicherte Dateien bleiben dort liegen.
 
 Zusätzlich setzt das Programm immer `/NP` (keine Prozentanzeige, damit die Ausgabe im
 Fenster lesbar bleibt). Der fertige Befehl wird live angezeigt und kann kopiert werden.
@@ -68,6 +75,8 @@ Fenster lesbar bleibt). Der fertige Befehl wird live angezeigt und kann kopiert 
 - Quelle und Ziel nicht identisch und nicht ineinander verschachtelt
 - Quelle leer → beim Spiegeln wird **abgebrochen** (sonst würde das Backup gelöscht)
 - Beim Spiegeln: Anzahl der Dateien, die im Ziel gelöscht werden; ab 50 deutliche Warnung
+- Freier Platz im Ziel: Warnung, wenn er für neue und größer gewordene Dateien nicht reicht.
+  Beim Kopieren/Verschieben wird dafür nur gezählt, wenn der Platz knapp werden könnte.
 - Beim Verschieben: Hinweis, dass in der Quelle gelöscht wird
 
 ## Speicherorte
@@ -91,5 +100,7 @@ src/Backupz/
   Services/RobocopyCommand.cs   baut die robocopy-Parameter, übersetzt Exitcodes
   Services/RobocopyRunner.cs    startet robocopy und liest die Ausgabe
   Services/SafetyCheck.cs       Prüfungen vor dem Start
+  Services/ExclusionFilter.cs   Ausschlüsse (/XA, /XD, /XF)
+  Services/DiskSpace.cs         freier Platz auf dem Laufwerk
   Services/ProfileStore.cs      Laden/Speichern der Profile (backupz-profiles.json)
 ```

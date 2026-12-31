@@ -81,8 +81,9 @@ jobs:
           - Backup-Profile anlegen, duplizieren, löschen und speichern
           - Modus: Spiegeln (/MIR), Kopieren (/E), Verschieben (/E /MOVE)
           - Wiederholungen (/R), Wartezeit (/W), Multithreading (/MT), Logdatei (/UNILOG+)
+          - Ausschlüsse: Ordner (/XD), Dateien (/XF), versteckte und Systemdateien (/XA:SH)
           - Testlauf (/L), Live-Ausgabe, Abbrechen
-          - Sicherheitsprüfungen vor dem Start (Laufwerk vorhanden, Quelle nicht leer, Warnung bei vielen Löschungen)
+          - Sicherheitsprüfungen vor dem Start (Laufwerk vorhanden, Quelle nicht leer, genug freier Platz, Warnung bei vielen Löschungen)
 
           Profile werden in ``backupz-profiles.json`` im Ordner der EXE gespeichert – die EXE also in einen
           Ordner legen, in den sie schreiben darf (nicht unter ``C:\Programme``). Logs liegen standardmäßig im

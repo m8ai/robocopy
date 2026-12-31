@@ -24,6 +24,9 @@ public sealed class BackupProfile : ObservableObject
     private int _waitSeconds = 10;
     private bool _useMultithreading;
     private int _threads = 8;
+    private bool _excludeHiddenAndSystem;
+    private string _excludeFolders = "";
+    private string _excludeFiles = "";
     private bool _writeLog = true;
     private string _logFolder = "";
     private DateTime? _lastRun;
@@ -45,6 +48,15 @@ public sealed class BackupProfile : ObservableObject
     /// <summary>/MT:n – Multithreading.</summary>
     public bool UseMultithreading { get => _useMultithreading; set => SetProperty(ref _useMultithreading, value); }
     public int Threads { get => _threads; set => SetProperty(ref _threads, Math.Clamp(value, 1, 128)); }
+
+    /// <summary>/XA:SH – versteckte und Systemdateien auslassen.</summary>
+    public bool ExcludeHiddenAndSystem { get => _excludeHiddenAndSystem; set => SetProperty(ref _excludeHiddenAndSystem, value); }
+
+    /// <summary>/XD – Ordner auslassen, mit Semikolon getrennt.</summary>
+    public string ExcludeFolders { get => _excludeFolders; set => SetProperty(ref _excludeFolders, value ?? ""); }
+
+    /// <summary>/XF – Dateien oder Muster auslassen, mit Semikolon getrennt.</summary>
+    public string ExcludeFiles { get => _excludeFiles; set => SetProperty(ref _excludeFiles, value ?? ""); }
 
     /// <summary>/UNILOG+ – Logdatei schreiben.</summary>
     public bool WriteLog { get => _writeLog; set => SetProperty(ref _writeLog, value); }
@@ -68,6 +80,9 @@ public sealed class BackupProfile : ObservableObject
         WaitSeconds = WaitSeconds,
         UseMultithreading = UseMultithreading,
         Threads = Threads,
+        ExcludeHiddenAndSystem = ExcludeHiddenAndSystem,
+        ExcludeFolders = ExcludeFolders,
+        ExcludeFiles = ExcludeFiles,
         WriteLog = WriteLog,
         LogFolder = LogFolder,
     };

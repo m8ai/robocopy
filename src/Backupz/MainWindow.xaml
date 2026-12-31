@@ -5,7 +5,7 @@
         xmlns:app="clr-namespace:Backupz"
         Title="backupz - the robocopy gui"
         Icon="pack://application:,,,/Assets/backupz.ico"
-        Width="1100" Height="760" MinWidth="820" MinHeight="560"
+        Width="1100" Height="840" MinWidth="820" MinHeight="660"
         WindowStartupLocation="CenterScreen"
         FontFamily="Segoe UI" FontSize="13"
         Background="#F3F3F3">
@@ -99,6 +99,7 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
                     <Label Grid.Row="0" Content="Profilname:" />
@@ -138,8 +139,29 @@
                         <TextBlock Text="Threads" VerticalAlignment="Center" />
                     </StackPanel>
 
-                    <Label Grid.Row="7" Content="Logdatei:" VerticalAlignment="Top" Margin="0,6,0,0" />
-                    <StackPanel Grid.Row="7" Grid.Column="1">
+                    <Label Grid.Row="7" Content="Ausschlüsse:" VerticalAlignment="Top" Margin="0,3,0,0" />
+                    <StackPanel Grid.Row="7" Grid.Column="1" Grid.ColumnSpan="2">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Ordner (/XD)" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBox Grid.Column="1" Text="{Binding ExcludeFolders, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="z.B. Temp; node_modules; Bilder\Entwürfe" />
+                            <TextBlock Grid.Column="2" Text="Dateien (/XF)" VerticalAlignment="Center" Margin="12,0,6,0" />
+                            <TextBox Grid.Column="3" Text="{Binding ExcludeFiles, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="z.B. *.tmp; Thumbs.db" />
+                        </Grid>
+                        <CheckBox Content="Versteckte und Systemdateien auslassen (/XA:SH)" IsChecked="{Binding ExcludeHiddenAndSystem}" Margin="0,3" />
+                        <TextBlock Foreground="#777" FontSize="11" TextWrapping="Wrap"
+                                   Text="Mehrere mit Semikolon trennen. Papierkorb und „System Volume Information“ werden immer ausgelassen." />
+                    </StackPanel>
+
+                    <Label Grid.Row="8" Content="Logdatei:" VerticalAlignment="Top" Margin="0,6,0,0" />
+                    <StackPanel Grid.Row="8" Grid.Column="1">
                         <DockPanel>
                             <CheckBox DockPanel.Dock="Left" Content="schreiben (/UNILOG+) in" IsChecked="{Binding WriteLog}" Margin="0,3,8,3" />
                             <TextBox Text="{Binding LogFolder, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding WriteLog}" />
@@ -147,7 +169,7 @@
                         <TextBlock Foreground="#777" FontSize="11"
                                    Text="{Binding DataContext.DefaultLogFolderHint, RelativeSource={RelativeSource AncestorType=Window}}" />
                     </StackPanel>
-                    <Button Grid.Row="7" Grid.Column="2" Content="Durchsuchen …" Style="{StaticResource BrowseButton}" VerticalAlignment="Top"
+                    <Button Grid.Row="8" Grid.Column="2" Content="Durchsuchen …" Style="{StaticResource BrowseButton}" VerticalAlignment="Top"
                             IsEnabled="{Binding WriteLog}"
                             Command="{Binding DataContext.BrowseLogFolderCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
                 </Grid>

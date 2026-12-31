@@ -22,6 +22,8 @@ public static class RobocopyCommand
         if (profile.UseMultithreading)
             args.Add($"/MT:{profile.Threads}");
 
+        args.AddRange(new ExclusionFilter(profile).ToArguments());
+
         // Keine Prozentanzeige pro Datei – die macht die Ausgabe im Fenster unlesbar.
         args.Add("/NP");
 

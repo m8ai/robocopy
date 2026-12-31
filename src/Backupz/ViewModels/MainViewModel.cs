@@ -258,8 +258,10 @@ public sealed class MainViewModel : ObservableObject
             if (check.IsCounted)
             {
                 Log($"Quelle: {check.SourceFiles:N0} Dateien, {SafetyCheck.FormatBytes(check.SourceBytes)}");
-                Log($"Im Ziel zu löschen: {check.FilesToDelete:N0} Dateien");
+                if (profile.Mode == CopyMode.Mirror) Log($"Im Ziel zu löschen: {check.FilesToDelete:N0} Dateien");
+                Log($"Zusätzlich benötigter Platz: {SafetyCheck.FormatBytes(check.RequiredBytes)}");
             }
+            if (check.FreeBytes is { } free) Log($"Frei im Ziel: {SafetyCheck.FormatBytes(free)}");
 
             // 2. Befehl bauen
             var logFile = profile.WriteLog ? RobocopyCommand.CreateLogFileName(profile, DateTime.Now) : null;
@@ -328,8 +330,11 @@ public sealed class MainViewModel : ObservableObject
         {
             text.AppendLine();
             text.AppendLine($"Quelle: {check.SourceFiles:N0} Dateien ({SafetyCheck.FormatBytes(check.SourceBytes)})");
-            text.AppendLine($"Im Ziel zu löschen: {check.FilesToDelete:N0} Dateien");
+            if (profile.Mode == CopyMode.Mirror) text.AppendLine($"Im Ziel zu löschen: {check.FilesToDelete:N0} Dateien");
+            text.AppendLine($"Zusätzlich benötigter Platz: {SafetyCheck.FormatBytes(check.RequiredBytes)}");
         }
+        if (check.FreeBytes is { } free)
+            text.AppendLine($"Frei im Ziel: {SafetyCheck.FormatBytes(free)}");
 
         if (check.Warnings.Count > 0)
         {

@@ -102,7 +102,7 @@ public static class ProfileStore
         return [];
     }
 
-    /// <summary>Entspricht dem alten Skript: robocopy F:\ G:\ /MIR /R:6 /W:10</summary>
+    /// <summary>Entspricht dem alten Skript: robocopy F:\ G:\ /MIR /XA:SH /R:6 /W:10</summary>
     private static BackupProfile CreateDefaultProfile() => new()
     {
         Name = "Fotos",
@@ -111,5 +111,6 @@ public static class ProfileStore
         Mode = CopyMode.Mirror,
         Retries = 6,
         WaitSeconds = 10,
+        ExcludeHiddenAndSystem = true,
     };
 }
